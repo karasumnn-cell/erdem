@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CAREER.MN | AI Мэргэжил Сонголтын Платформ</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at 10% 20%, rgba(99,102,241,0.08) 0%, rgba(139,92,246,0.05) 100%);
+            min-height: 100vh;
+        }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: #6366f1; border-radius: 10px; }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255,255,255,0.3);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.08);
+        }
+        .gradient-text {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #c026d3 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .hero-overlay { background: linear-gradient(135deg, rgba(15,23,42,0.5) 0%, rgba(79,70,229,0.3) 100%); }
+        .step-btn { transition: all 0.3s; cursor: pointer; }
+        .step-btn.active { background: linear-gradient(135deg, #4f46e5, #7c3aed) !important; color: white !important; box-shadow: 0 4px 12px rgba(79,70,229,0.3); }
+        .step-btn.completed { background: #10b981 !important; color: white !important; }
+        .option-btn { transition: all 0.2s; cursor: pointer; }
+        .option-btn:hover { transform: translateX(4px); background: #e0e7ff; }
+        .option-btn.selected { background: linear-gradient(135deg, #4f46e5, #7c3aed); color: white; box-shadow: 0 2px 8px rgba(79,70,229,0.3); }
+        .chatbot-container { position: fixed; bottom: 24px; right: 24px; z-index: 100; }
+        .chatbot-button {
+            width: 64px; height: 64px;
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 10px 25px -5px rgba(79,70,229,0.4);
+        }
+        .chatbot-button:hover { transform: scale(1.05); }
+        .chatbot-window {
+            position: absolute;
+            bottom: 80px;
+            right: 0;
+            width: 360px;
+            height: 500px;
+            background: white;
+            border-radius: 28px;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .chatbot-window.open { display: flex; animation: slideUp 0.3s ease; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .counter-card {
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            color: white;
+            border-radius: 20px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 10px 25px -5px rgba(79,70,229,0.4);
+        }
+        @media (max-width: 640px) { .chatbot-window { width: 320px; height: 450px; right: -10px; } }
+    </style>
+</head>
+<body>
+
+    <!-- Hero Section with Bayankhongor Image -->
+    <div class="relative h-[450px] md:h-[550px] overflow-hidden">
+        <img src="https://images.unsplash.com/photo-1544735716-392fe2489ffa?w=1200" alt="Баянхонгор аймаг" class="absolute w-full h-full object-cover">
+        <div class="absolute inset-0 hero-overlay"></div>
+        <div class="relative z-10 container mx-auto px-4 h-full flex flex-col justify-center items-center text-center">
+            <div class="inline-block px-4 py-1.5 rounded-full bg-white/20 backdrop-blur-sm border border-white/30 mb-4">
+                <span class="text-white text-xs font-bold uppercase tracking-wider">CAREER.MN | AI ХӨТӨЧ</span>
+            </div>
+            <h1 class="text-5xl md:text-7xl font-extrabold text-white mb-4 tracking-tight drop-shadow-2xl">
+                Ирээдүйг <span class="bg-gradient-to-r from-yellow-400 to-pink-400 bg-clip-text text-transparent">ӨНӨӨДӨР</span> сонго
+            </h1>
+            <p class="text-xl text-white/90 max-w-2xl mb-8 font-medium">9-р анги төгсөгчдөд зориулсан AI мэргэжил сонголтын платформ</p>
+            <button onclick="startLocalSurvey()" class="px-8 py-4 bg-gradient-to-r from-yellow-400 to-amber-500 text-indigo-950 rounded-2xl font-bold text-lg shadow-2xl hover:scale-105 transition-all duration-300">
+                🚀 Мэргэжил Оношилгоо эхлэх
+            </button>
+        </div>
+    </div>
+
+    <!-- Step Navigation -->
+    <div class="container mx-auto px-4 mt-8">
+        <div class="flex flex-wrap justify-center gap-3 mb-8" id="stepNav">
+            <button class="step-btn px-5 py-3 rounded-xl bg-white shadow-md font-bold text-indigo-700" data-step="1">1. 👤 Нэвтрэх</button>
+            <button class="step-btn px-5 py-3 rounded-xl bg-white shadow-md font-bold text-indigo-700" data-step="2">2. 📝 Оношилгоо</button>
+            <button class="step-btn px-5 py-3 rounded-xl bg-white shadow-md font-bold text-indigo-700" data-step="3">3. 🎯 Мэргэжил</button>
+            <button class="step-btn px-5 py-3 rounded-xl bg-white shadow-md font-bold text-indigo-700" data-step="4">4. 📚 Тест</button>
+            <button class="step-btn px-5 py-3 rounded-xl bg-white shadow-md font-bold text-indigo-700" data-step="5">5. 🔗 Линкүүд</button>
+            <button class="step-btn px-5 py-3 rounded-xl bg-white shadow-md font-bold text-indigo-700" data-step="6">6. 📊 ЭШ тест</button>
+            <button class="step-btn px-5 py-3 rounded-xl bg-white shadow-md font-bold text-indigo-700" data-step="7">7. 🏫 Коллеж</button>
+            <button class="step-btn px-5 py-3 rounded-xl bg-white shadow-md font-bold text-indigo-700" data-step="8">8. 📈 Dashboard</button>
+        </div>
+
+        <!-- Step 1: Login -->
+        <div id="step1" class="step-card">
+            <div class="glass-card rounded-3xl p-8">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <div class="counter-card"><div class="text-3xl font-bold" id="totalVisitors">0</div><div class="text-sm opacity-80">Нийт зочин</div></div>
+                    <div class="counter-card"><div class="text-3xl font-bold" id="totalTests">0</div><div class="text-sm opacity-80">Тест өгсөн</div></div>
+                </div>
+                <h2 class="text-3xl font-bold gradient-text mb-6">✨ Тавтай морил</h2>
+                <div class="space-y-4 max-w-md mx-auto">
+                    <input type="text" id="studentName" placeholder="Овог Нэр" class="w-full p-4 rounded-xl bg-gray-50 border border-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition">
+                    <input type="text" id="studentSchool" placeholder="Сургууль" class="w-full p-4 rounded-xl bg-gray-50 border border-gray-200 focus:border-indigo-500 outline-none transition">
+                    <input type="text" id="studentClass" placeholder="Анги (жишээ: 9а)" class="w-full p-4 rounded-xl bg-gray-50 border border-gray-200 focus:border-indigo-500 outline-none transition">
+                    <button onclick="goToStep(2)" class="w-full py-4 bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-bold rounded-xl shadow-lg hover:shadow-xl transition">Үргэлжлүүлэх →</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 2: Diagnostic -->
+        <div id="step2" class="step-card hidden">
+            <div class="glass-card rounded-3xl p-8">
+                <h2 class="text-3xl font-bold gradient-text mb-2">🔍 Мэргэжил Оношилгоо</h2>
+                <p class="text-gray-500 mb-6">10 асуултад хариулснаар таны чиглэл тодорхойлогдоно</p>
+                <div id="diagnosticQuestions"></div>
+                <button onclick="submitDiagnostic()" class="w-full py-4 bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-bold rounded-xl shadow-lg mt-6">📊 Оношилгоо хийх</button>
+                <div id="diagResult" class="mt-6 hidden"></div>
+            </div>
+        </div>
+
+        <!-- Step 3: Career Direction -->
+        <div id="step3" class="step-card hidden">
+            <div class="glass-card rounded-3xl p-8">
+                <h2 class="text-3xl font-bold gradient-text mb-4">📌 Таны тохирох мэргэжлүүд</h2>
+                <div id="careerList" class="grid md:grid-cols-2 gap-4"></div>
+                <button onclick="goToStep(4)" class="w-full py-4 bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-bold rounded-xl shadow-lg mt-6">Дараах → (Тест)</button>
+            </div>
+        </div>
+
+        <!-- Step 4: Mixed Test -->
+        <div id="step4" class="step-card hidden">
+            <div class="glass-card rounded-3xl p-8">
+                <h2 class="text-3xl font-bold gradient-text mb-2">📚 Мэргэжлийн холимог тест</h2>
+                <p id="testInfo" class="text-gray-500 mb-4"></p>
+                <div id="testQuestions"></div>
+                <button onclick="submitMixedTest()" class="w-full py-4 bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-bold rounded-xl shadow-lg mt-6">📊 Үр дүнг харах</button>
+                <div id="testResult" class="mt-6 hidden"></div>
+                <button onclick="goToStep(5)" class="w-full py-3 bg-gray-100 text-indigo-600 font-bold rounded-xl mt-4">Дараах → (Линкүүд)</button>
+            </div>
+        </div>
+
+        <!-- Step 5: Links -->
+        <div id="step5" class="step-card hidden">
+            <div class="glass-card rounded-3xl p-8">
+                <h2 class="text-3xl font-bold gradient-text mb-4">🔗 Хэрэгтэй холбоосууд</h2>
+                <div id="linksContainer" class="grid md:grid-cols-2 gap-4"></div>
+                <button onclick="goToStep(6)" class="w-full py-4 bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-bold rounded-xl shadow-lg mt-6">Дараах → (ЭШ тест)</button>
+            </div>
+        </div>
+
+        <!-- Step 6: ESH Test -->
+        <div id="step6" class="step-card hidden">
+            <div class="glass-card rounded-3xl p-8">
+                <h2 class="text-3xl font-bold gradient-text mb-2">📚 ЭШ-ийн 9 хичээлийн тест</h2>
+                <p class="text-gray-500 mb-4">Хичээл бүрээс 10 асуулт (нийт 90 асуулт)</p>
+                <div class="flex flex-wrap gap-2 mb-6" id="eshSubjectsGrid"></div>
+                <div id="eshTestArea"></div>
+                <button onclick="submitEshTest()" class="w-full py-4 bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-bold rounded-xl shadow-lg mt-6">📊 Тест шалгах</button>
+                <div id="eshResult" class="mt-6 hidden"></div>
+                <button onclick="goToStep(7)" class="w-full py-3 bg-gray-100 text-indigo-600 font-bold rounded-xl mt-4">Дараах → (Коллеж)</button>
+            </div>
+        </div>
+
+        <!-- Step 7: College -->
+        <div id="step7" class="step-card hidden">
+            <div class="glass-card rounded-3xl p-8">
+                <h2 class="text-3xl font-bold gradient-text mb-4">🏫 Коллеж, МСҮТ</h2>
+                <input type="text" id="collegeSearch" placeholder="Мэргэжил хайх..." class="w-full p-4 rounded-xl bg-gray-50 border border-gray-200 mb-6">
+                <div id="collegeList" class="grid md:grid-cols-2 gap-4"></div>
+                <button onclick="goToStep(8)" class="w-full py-3 bg-gray-100 text-indigo-600 font-bold rounded-xl mt-4">Дараах → (Dashboard)</button>
+            </div>
+        </div>
+
+        <!-- Step 8: Dashboard -->
+        <div id="step8" class="step-card hidden">
+            <div class="glass-card rounded-3xl p-8">
+                <h2 class="text-3xl font-bold gradient-text mb-4">📊 Dashboard</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <div class="counter-card"><div class="text-3xl font-bold" id="dashTotalVisitors">0</div><div class="text-sm opacity-80">Нийт зочин</div></div>
+                    <div class="counter-card"><div class="text-3xl font-bold" id="dashTotalTests">0</div><div class="text-sm opacity-80">Тест өгсөн</div></div>
+                </div>
+                <div class="mb-6"><h3 class="text-xl font-bold text-indigo-800 mb-2">👤 Хэрэглэгчийн мэдээлэл</h3><p><strong>Нэр:</strong> <span id="dashName">-</span></p><p><strong>Сургууль:</strong> <span id="dashSchool">-</span></p><p><strong>Анги:</strong> <span id="dashClass">-</span></p></div>
+                <div class="mb-6"><h3 class="text-xl font-bold text-indigo-800 mb-2">🎯 Мэргэжлийн тестийн дүн</h3><p id="dashTestScore">Хараахан тест өгөөгүй байна</p></div>
+                <div class="mb-6"><h3 class="text-xl font-bold text-indigo-800 mb-2">🏆 ЭШ тестийн дүн</h3><p id="dashEshScore">Хараахан тест өгөөгүй байна</p></div>
+                <canvas id="scoreChart" height="150"></canvas>
+                <button onclick="goToStep(1)" class="w-full py-3 bg-indigo-600 text-white font-bold rounded-xl mt-6">🔁 Дахин эхлэх</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chatbot -->
+    <div class="chatbot-container">
+        <div class="chatbot-button" onclick="toggleChatbot()"><svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg></div>
+        <div class="chatbot-window" id="chatbotWindow">
+            <div class="bg-gradient-to-r from-indigo-600 to-purple-600 p-4 text-white"><div class="flex justify-between items-center"><div><h4 class="font-bold">🤖 Career AI Зөвлөх</h4><span class="text-xs opacity-80">Мэргэжил сонголтын туслах</span></div><button onclick="toggleChatbot()" class="text-white">✕</button></div></div>
+            <div id="chatMessages" class="flex-1 p-4 overflow-y-auto space-y-3 bg-gray-50"><div class="bg-indigo-100 rounded-2xl rounded-tl-none p-3 max-w-[85%] text-sm">Сайн уу! Намайг Career AI гэдэг. Асуултаа бичээрэй! 👋</div></div>
+            <div class="p-3 border-t bg-white flex gap-2"><input type="text" id="chatInput" placeholder="Асуултаа бичнэ үү..." class="flex-1 p-3 rounded-xl bg-gray-100 outline-none text-sm" onkeypress="if(event.key==='Enter') sendChatMessage()"><button onclick="sendChatMessage()" class="px-5 py-3 bg-indigo-600 text-white rounded-xl font-bold text-sm">Илгээх</button></div>
+        </div>
+    </div>
+
+    <footer class="text-center py-8 text-gray-500 text-sm mt-8">© 2025 CAREER.MN - Ирээдүйн хөтөч төсөл | Баянхонгор аймаг</footer>
+
+    <script>
+        // ==================== COUNTER ====================
+        let totalVisitors = localStorage.getItem('totalVisitors') ? parseInt(localStorage.getItem('totalVisitors')) : 0;
+        let totalTests = localStorage.getItem('totalTests') ? parseInt(localStorage.getItem('totalTests')) : 0;
+
+        function updateCounters() {
+            document.getElementById('totalVisitors').textContent = totalVisitors;
+            document.getElementById('totalTests').textContent = totalTests;
+            if(document.getElementById('dashTotalVisitors')) document.getElementById('dashTotalVisitors').textContent = totalVisitors;
+            if(document.getElementById('dashTotalTests')) document.getElementById('dashTotalTests').textContent = totalTests;
+        }
+
+        function incrementVisitor() { totalVisitors++; localStorage.setItem('totalVisitors', totalVisitors); updateCounters(); }
+        function incrementTest() { totalTests++; localStorage.setItem('totalTests', totalTests); updateCounters(); }
+
+        // ==================== CAREER DATA ====================
+        const CAREERS_DATA = [
+            { name: "Инженер", subjects: ["Математик", "Физик"], subjectsFull: "Математик, Физик, Англи хэл", desc: "Техникийн шийдэл, барилга, зам, технологи.", category: "технологи" },
+            { name: "Санхүүч", subjects: ["Математик", "Нийгэм"], subjectsFull: "Математик, Нийгэм, Англи хэл", desc: "Санхүүгийн шинжилгээ, төсөвлөлт, банкны ажил.", category: "санхүү" },
+            { name: "Эмч", subjects: ["Биологи", "Хими"], subjectsFull: "Биологи, Хими, Физик", desc: "Хүний эрүүл мэндийг хариуцах, өвчин эмчлэх.", category: "эмнэлэг" },
+            { name: "Хуульч", subjects: ["Нийгэм", "Монгол хэл"], subjectsFull: "Нийгэм, Монгол хэл, Англи хэл", desc: "Хууль эрх зүйн зөвлөгөө, шударга ёсны төлөөлөгч.", category: "хууль" },
+            { name: "Багш", subjects: ["Монгол хэл", "Математик"], subjectsFull: "Монгол хэл, Математик, Нийгэм", desc: "Мэдлэг түгээх, ирээдүйг бэлтгэх.", category: "боловсрол" },
+            { name: "Программ хангамж", subjects: ["Математик", "Англи хэл"], subjectsFull: "Математик, Физик, Англи хэл", desc: "Систем хөгжүүлэлт, програмчлал, апп бүтээх.", category: "технологи" },
+            { name: "Цагдаа", subjects: ["Нийгэм", "Монгол хэл"], subjectsFull: "Нийгэм, Монгол хэл, Физик", desc: "Нийтийн хэв журам сахиулах, гэмт хэргээс сэргийлэх.", category: "хууль" },
+            { name: "Цэрэг", subjects: ["Физик", "Математик"], subjectsFull: "Физик, Математик, Монгол хэл", desc: "Эх орноо хамгаалах, сахилга бат, эр зориг.", category: "технологи" }
+        ];
+
+        // Diagnostic Questions
+        const diagQuestions = [
+            { text: "Та математикийн бодлого бодох, логик бодох дуртай юу?", cat: "математик" },
+            { text: "Та компьютер, програмчлал, технологид дуртай юу?", cat: "технологи" },
+            { text: "Та хүмүүст туслах, эмчлэх, асрах дуртай юу?", cat: "эмнэлэг" },
+            { text: "Та зураг зурах, дизайн, бүтээлч ажил хийх дуртай юу?", cat: "урлаг" },
+            { text: "Та шударга ёс, хууль, дүрэм журамд дуртай юу?", cat: "хууль" },
+            { text: "Та хүүхдүүдэд заах, сургах, мэдлэг түгээх дуртай юу?", cat: "боловсрол" },
+            { text: "Та тоо, санхүү, бизнес, худалдаа сонирхдог юу?", cat: "санхүү" },
+            { text: "Та гадаад хэл сурах, аялах, шинэ соёлтой танилцах дуртай юу?", cat: "аялал" },
+            { text: "Та физик, химийн туршилт, шинжлэх ухаанд дуртай юу?", cat: "шинжлэх" },
+            { text: "Та биеийн тамир, спорт, гадаа үйл ажиллагаанд дуртай юу?", cat: "биеийн" }
+        ];
+
+        const categoryCareerMap = {
+            математик: ["Инженер", "Санхүүч", "Программ хангамж", "Багш"],
+            технологи: ["Инженер", "Программ хангамж"],
+            эмнэлэг: ["Эмч"],
+            хууль: ["Хуульч", "Цагдаа"],
+            боловсрол: ["Багш"],
+            санхүү: ["Санхүүч"],
+            аялал: ["Багш"],
+            шинжлэх: ["Инженер"],
+            биеийн: ["Цэрэг"]
+        };
+
+        // Subject questions database (10+ questions per subject)
+        const subjectQuestionsDB = {
+            "Математик": [
+                { text: "2 + 2 × 2 = ?", options: ["6", "8", "4", "10"], correct: 0 },
+                { text: "x + 5 = 10, x = ?", options: ["5", "10", "15", "20"], correct: 0 },
+                { text: "100-ийн 20% нь хэд вэ?", options: ["20", "10", "15", "25"], correct: 0 },
+                { text: "Тэгш өнцөгтийн талбайг олох томьёо?", options: ["a×b", "a+b", "2(a+b)", "a²"], correct: 0 },
+                { text: "Гурвалжны дотоод өнцгүүдийн нийлбэр?", options: ["180°", "360°", "90°", "270°"], correct: 0 },
+                { text: "Тойргийн уртыг олох томьёо?", options: ["2πr", "πr²", "πd", "2πd"], correct: 0 },
+                { text: "7 + 8 - 5 × 2 = ?", options: ["5", "10", "15", "7"], correct: 0 },
+                { text: "12 ÷ 3 × 2 = ?", options: ["8", "6", "4", "10"], correct: 0 },
+                { text: "0.75 = ?/4", options: ["3", "4", "2", "5"], correct: 0 },
+                { text: "x² = 25, x = ?", options: ["±5", "5", "25", "±25"], correct: 0 }
+            ],
+            "Монгол хэл": [
+                { text: "'Монгол' үгийн эгшиг?", options: ["о,о", "м,н", "г,л", "о,а"], correct: 0 },
+                { text: "'Нөхөрлөл' гэдэг үгийн утга?", options: ["найз нөхрийн харилцаа", "уур хилэн", "хөдөлмөр", "амралт"], correct: 0 },
+                { text: "'Сайн' гэдэг үгийн эсрэг утга?", options: ["Муу", "Их", "Бага", "Хурдан"], correct: 0 },
+                { text: "'Хүн' гэдэг үгийн олон тоо?", options: ["Хүмүүс", "Хүнүүд", "Хүнс", "Хүний"], correct: 0 },
+                { text: "'Гэр' гэдэг үгийн эсрэг утга?", options: ["Гадаа", "Дотор", "Барилга", "Орон"], correct: 0 },
+                { text: "'Идэх' үйл үгийн тушаал хэлбэр?", options: ["Ид", "Идээрэй", "Идэж", "Идсэн"], correct: 0 },
+                { text: "'Унших' үйл үгийн одоо цаг?", options: ["Уншиж байна", "Уншсан", "Уншина", "Уншдаг"], correct: 0 },
+                { text: "'Хурдан' гэдэг үгийн эсрэг утга?", options: ["Удаан", "Сайхан", "Муухан", "Их"], correct: 0 },
+                { text: "'Бага' гэдэг үгийн эсрэг утга?", options: ["Их", "Жижиг", "Дунд", "Өндөр"], correct: 0 },
+                { text: "'Жаргал' гэдэг үгийн ойролцоо утга?", options: ["Аз жаргал", "Гуниг", "Уйтгар", "Хөгжил"], correct: 0 }
+            ],
+            "Физик": [
+                { text: "Хурдны томьёо?", options: ["v = s/t", "v = s×t", "v = t/s", "v = s+t"], correct: 0 },
+                { text: "Хүчний томьёо?", options: ["F = ma", "F = m/a", "F = a/m", "F = m×a²"], correct: 0 },
+                { text: "Ньютоны 1-р хууль?", options: ["Инерцийн хууль", "F=ma", "Үйлдэл ба эсрэг үйлдэл", "Таталцлын хууль"], correct: 0 },
+                { text: "Энергийн хэмжих нэгж?", options: ["Жоуль", "Ватт", "Ньютон", "Паскаль"], correct: 0 }
+            ],
+            "Англи хэл": [
+                { text: "What is the past tense of 'go'?", options: ["Went", "Gone", "Goed", "Going"], correct: 0 },
+                { text: "'Hello' гэдэг үгийн монгол орчуулга?", options: ["Сайн уу", "Баяртай", "Уучлаарай", "Тавтай морил"], correct: 0 },
+                { text: "I ___ a student.", options: ["am", "is", "are", "be"], correct: 0 }
+            ],
+            "Биологи": [
+                { text: "Хүний зүрх хэдэн танхимтай?", options: ["4", "2", "3", "1"], correct: 0 },
+                { text: "Хүний биеийн хамгийн том булчирхай?", options: ["Элэг", "Нойр булчирхай", "Бамбай булчирхай", "Түрүү булчирхай"], correct: 0 }
+            ],
+            "Хими": [
+                { text: "Усын томьёо?", options: ["H₂O", "CO₂", "O₂", "NaCl"], correct: 0 }
+            ],
+            "Нийгэм": [
+                { text: "Монгол Улсын Үндсэн хууль хэдэн онд батлагдсан?", options: ["1992", "1990", "1924", "2000"], correct: 0 }
+            ],
+            "Түүх": [
+                { text: "Чингис хаан хэдэн онд төрсөн?", options: ["1162", "1206", "1227", "1155"], correct: 0 }
+            ],
+            "Газарзүй": [
+                { text: "Монгол улсын нийслэл хот?", options: ["Улаанбаатар", "Эрдэнэт", "Дархан", "Чойбалсан"], correct: 0 }
+            ]
+        };
+
+        // Function to get exactly 10 questions for a subject (循环直到凑够10个)
+        function getQuestionsForSubject(subject, count = 10) {
+            let allQuestions = subjectQuestionsDB[subject] || [];
+            let result = [];
+            // If we have enough questions, take random 10
+            if(allQuestions.length >= count) {
+                let shuffled = [...allQuestions];
+                for(let i = shuffled.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+                }
+                result = shuffled.slice(0, count);
+            } else {
+                // If not enough, repeat questions
+                for(let i = 0; i < count; i++) {
+                    result.push(allQuestions[i % allQuestions.length]);
+                }
+            }
+            return result;
+        }
+
+        // Function to get exactly 20 questions for a career (10 from each subject)
+        function getMixedQuestionsForCareer(careerName) {
+            let career = CAREERS_DATA.find(c => c.name === careerName);
+            if(!career) return [];
+            let subject1 = career.subjects[0];
+            let subject2 = career.subjects[1];
+            // Get exactly 10 questions from each subject
+            let q1 = getQuestionsForSubject(subject1, 10);
+            let q2 = getQuestionsForSubject(subject2, 10);
+            let combined = [...q1, ...q2];
+            // Shuffle combined questions
+            for(let i = combined.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [combined[i], combined[j]] = [combined[j], combined[i]];
+            }
+            return combined;
+        }
+
+        // ESH Questions (10 per subject)
+        let eshQuestions = {};
+        const allSubjects = ["Математик", "Физик", "Хими", "Биологи", "Англи хэл", "Монгол хэл", "Түүх", "Нийгэм", "Газарзүй"];
+        allSubjects.forEach(sub => { eshQuestions[sub] = getQuestionsForSubject(sub, 10); });
+
+        const collegeMajors = [
+            { name: "Барилга угсралтын техникч", desc: "Барилгын үндсэн хийц, бүтээц угсрах, өрлөг, засал чимэглэлийн ажлыг зураг төслийн дагуу гүйцэтгэх, хяналт тавих.", school: "Баянхонгор аймаг дахь Политехникийн коллеж" },
+            { name: "Механикжсан тээврийн засвар үйлчилгээний техникч", desc: "Автомашин болон бусад техник хэрэгслийн хөдөлгүүр, явах эд ангийг оношлох, тохируулах.", school: "Баянхонгор аймаг дахь Политехникийн коллеж" }
+        ];
+
+        const linksData = [
+            { name: "Medle.mn - Монгол сурах бичиг", url: "https://medle.mn", desc: "1-12 ангийн сурах бичиг, дасгал" },
+            { name: "МУИС - Монгол Улсын Их Сургууль", url: "https://www.num.edu.mn", desc: "Их сургуулийн мэдээлэл" },
+            { name: "ШУТИС - Шинжлэх Ухаан Технологийн Их Сургууль", url: "https://www.shutis.edu.mn", desc: "Техникийн мэргэжил" }
+        ];
+
+        // State
+        let currentStep = 1;
+        let studentData = {};
+        let diagnosticCareers = [];
+        let selectedCareer = null;
+        let mixedTestQuestions = [];
+        let mixedAnswers = [];
+        let lastMixedScore = null;
+        let eshAnswers = {};
+        let lastEshScore = null;
+        let currentEshSubject = "Математик";
+        let diagAnswers = {};
+        let myChart = null;
+
+        incrementVisitor();
+
+        function renderStep(step) {
+            document.querySelectorAll('.step-card').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`step${step}`).classList.remove('hidden');
+            document.querySelectorAll('.step-btn').forEach((btn, i) => {
+                btn.classList.remove('active', 'completed');
+                if(i+1 == step) btn.classList.add('active');
+                if(i+1 < step) btn.classList.add('completed');
+            });
+            currentStep = step;
+            if(step === 2) renderDiagnosticUI();
+            if(step === 3) renderCareerUI();
+            if(step === 4 && selectedCareer) {
+                let career = CAREERS_DATA.find(c => c.name === selectedCareer);
+                if(career) {
+                    document.getElementById('testInfo').innerHTML = `Мэргэжил: ${selectedCareer}<br>📚 Хичээлүүд: ${career.subjects[0]} + ${career.subjects[1]} (тус бүр 10 асуулт, нийт 20 асуулт)`;
+                    mixedTestQuestions = getMixedQuestionsForCareer(selectedCareer);
+                    mixedAnswers = new Array(mixedTestQuestions.length).fill(undefined);
+                    renderMixedTestUI();
+                }
+            }
+            if(step === 5) renderLinksUI();
+            if(step === 6) { renderESHSubjectsUI(); renderESHQuestionsUI("Математик"); }
+            if(step === 7) renderCollegeUI("");
+            if(step === 8) renderDashboard();
+        }
+
+        function goToStep(step) {
+            if(step === 2 && !studentData.name) {
+                let name = document.getElementById('studentName').value.trim();
+                let school = document.getElementById('studentSchool').value.trim();
+                let sclass = document.getElementById('studentClass').value.trim();
+                if(!name || !school || !sclass) { alert("Бүх мэдээллээ оруулна уу!"); return; }
+                studentData = { name, school, class: sclass };
+            }
+            renderStep(step);
+        }
+
+        function renderDiagnosticUI() {
+            let html = '';
+            diagQuestions.forEach((q, idx) => {
+                html += `<div class="bg-white rounded-xl p-5 mb-4 shadow-sm border border-gray-100"><div class="font-bold text-indigo-900 mb-3">${idx+1}. ${q.text}</div><div class="flex gap-3" data-qidx="${idx}"><button class="option-btn px-5 py-2 rounded-full bg-gray-100 text-sm font-medium" data-score="3">✅ Тийм</button><button class="option-btn px-5 py-2 rounded-full bg-gray-100 text-sm font-medium" data-score="2">🤔 Дунд</button><button class="option-btn px-5 py-2 rounded-full bg-gray-100 text-sm font-medium" data-score="1">❌ Үгүй</button></div></div>`;
+            });
+            document.getElementById('diagnosticQuestions').innerHTML = html;
+            diagAnswers = {};
+            document.querySelectorAll('#diagnosticQuestions .option-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    let group = e.target.closest('.flex');
+                    let qidx = group.getAttribute('data-qidx');
+                    let score = parseInt(e.target.getAttribute('data-score'));
+                    diagAnswers[qidx] = score;
+                    group.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected', 'bg-indigo-600', 'text-white'));
+                    e.target.classList.add('selected', 'bg-indigo-600', 'text-white');
+                });
+            });
+        }
+
+        function submitDiagnostic() {
+            if(Object.keys(diagAnswers).length < diagQuestions.length) { alert("Бүх асуултанд хариулна уу!"); return; }
+            let scores = {};
+            for(let i=0; i<diagQuestions.length; i++) { let cat = diagQuestions[i].cat; scores[cat] = (scores[cat] || 0) + (diagAnswers[i] || 1); }
+            let sortedCats = Object.keys(scores).sort((a,b) => scores[b] - scores[a]);
+            let topCategories = sortedCats.slice(0, 3);
+            let careerSet = new Set();
+            topCategories.forEach(cat => { if(categoryCareerMap[cat]) { categoryCareerMap[cat].forEach(career => careerSet.add(career)); } });
+            diagnosticCareers = Array.from(careerSet).slice(0, 3);
+            if(diagnosticCareers.length === 0) diagnosticCareers = ["Инженер", "Санхүүч", "Багш"];
+            let resultHtml = `<div class="bg-gradient-to-r from-indigo-50 to-purple-50 p-5 rounded-xl"><h3 class="font-bold text-indigo-800 text-lg mb-2">✅ Таны тохирох мэргэжлийн чиглэлүүд:</h3><ul class="list-disc list-inside space-y-1">${diagnosticCareers.map(c => `<li>${c}</li>`).join('')}</ul></div>`;
+            document.getElementById('diagResult').innerHTML = resultHtml;
+            document.getElementById('diagResult').classList.remove('hidden');
+            setTimeout(() => renderStep(3), 1500);
+        }
+
+        function renderCareerUI() {
+            let filtered = CAREERS_DATA.filter(c => diagnosticCareers.includes(c.name));
+            let html = filtered.map(c => `<div class="bg-white p-5 rounded-xl border-l-4 border-indigo-500 shadow-sm cursor-pointer hover:shadow-md transition" onclick="selectCareer('${c.name}')"><h3 class="font-bold text-indigo-800 text-lg">${c.name}</h3><p class="text-gray-600">${c.desc}</p><span class="text-xs text-indigo-400 mt-2 block">📚 Үндсэн хичээлүүд: ${c.subjectsFull}</span><button class="mt-3 text-sm text-indigo-600 font-bold">Энэ мэргэжлээр тест өгөх →</button></div>`).join('');
+            document.getElementById('careerList').innerHTML = html || '<p>Мэдээлэл олдсонгүй</p>';
+        }
+
+        window.selectCareer = function(careerName) { selectedCareer = careerName; renderStep(4); };
+
+        function renderMixedTestUI() {
+            let html = '';
+            mixedTestQuestions.forEach((q, idx) => {
+                html += `<div class="bg-white rounded-xl p-4 mb-3 shadow-sm" data-qidx="${idx}"><div class="font-medium mb-2">${idx+1}. ${q.text}</div><div class="flex flex-wrap gap-2">${q.options.map((opt, oidx) => `<button class="option-btn px-3 py-1.5 rounded-full bg-gray-100 text-xs" data-optidx="${oidx}">${opt}</button>`).join('')}</div></div>`;
+            });
+            document.getElementById('testQuestions').innerHTML = html;
+            document.querySelectorAll('#testQuestions .option-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    let qDiv = e.target.closest('.bg-white');
+                    let qidx = qDiv.getAttribute('data-qidx');
+                    let optidx = parseInt(e.target.getAttribute('data-optidx'));
+                    mixedAnswers[qidx] = optidx;
+                    qDiv.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected', 'bg-indigo-600', 'text-white'));
+                    e.target.classList.add('selected', 'bg-indigo-600', 'text-white');
+                });
+            });
+        }
+
+        function submitMixedTest() {
+            let answered = mixedAnswers.filter(a => a !== undefined).length;
+            if(answered < mixedTestQuestions.length) { alert(`Бүх ${mixedTestQuestions.length} асуултанд хариулна уу! (${answered}/${mixedTestQuestions.length} хариулсан)`); return; }
+            let correct = mixedAnswers.reduce((c,ans,i) => c + (ans === mixedTestQuestions[i].correct ? 1 : 0), 0);
+            let percent = Math.round(correct/mixedTestQuestions.length*100);
+            let level = percent>=80?"Сайн 🌟":(percent>=50?"Дунд 📚":"Муу 📖");
+            let advice = percent>=80?"Маш сайн дүн! Цаашид гүнзгийрүүлэн судлахыг зөвлөж байна.":(percent>=50?"Дунд түвшин. Дахин 20-30 цаг давтах нь зүйтэй.":"Суурь мэдлэгээ бэхжүүлэх шаардлагатай. Багшаар тусламж аваарай.");
+            lastMixedScore = { correct, total: mixedTestQuestions.length, percent, level };
+            document.getElementById('testResult').innerHTML = `<div class="bg-gradient-to-r from-green-50 to-emerald-50 p-5 rounded-xl"><h3 class="font-bold text-green-700">📊 ${correct}/${mixedTestQuestions.length} (${percent}%)</h3><p>Түвшин: ${level}</p><p class="mt-2 text-sm">💡 ${advice}</p></div>`;
+            document.getElementById('testResult').classList.remove('hidden');
+            incrementTest();
+        }
+
+        function renderLinksUI() {
+            let html = linksData.map(l => `<div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100"><div class="font-bold text-indigo-800">🔗 ${l.name}</div><p class="text-sm text-gray-500 mb-2">${l.desc}</p><a href="${l.url}" target="_blank" class="text-indigo-600 text-sm font-bold">🌐 Нээх →</a></div>`).join('');
+            document.getElementById('linksContainer').innerHTML = html;
+        }
+
+        function renderESHSubjectsUI() {
+            let html = allSubjects.map(sub => `<button class="esh-sub-btn px-5 py-2 rounded-full ${currentEshSubject===sub ? 'bg-indigo-600 text-white' : 'bg-gray-100 text-indigo-700'} font-medium transition" data-sub="${sub}">📖 ${sub}</button>`).join('');
+            document.getElementById('eshSubjectsGrid').innerHTML = html;
+            document.querySelectorAll('.esh-sub-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    currentEshSubject = btn.getAttribute('data-sub');
+                    renderESHSubjectsUI();
+                    renderESHQuestionsUI(currentEshSubject);
+                });
+            });
+        }
+
+        function renderESHQuestionsUI(subject) {
+            let questions = eshQuestions[subject] || [];
+            let html = `<h4 class="font-bold text-indigo-900 mb-4">${subject} - ${questions.length} асуулт</h4><div style="max-height:550px; overflow-y:auto; padding-right:10px;">`;
+            questions.forEach((q, idx) => {
+                html += `<div class="bg-white rounded-xl p-4 mb-3 shadow-sm" data-qidx="${idx}"><div class="font-medium mb-2">${idx+1}. ${q.text}</div><div class="flex flex-wrap gap-2">${q.options.map((opt, oidx) => `<button class="option-btn px-3 py-1.5 rounded-full bg-gray-100 text-xs" data-optidx="${oidx}">${opt}</button>`).join('')}</div></div>`;
+            });
+            html += `</div>`;
+            document.getElementById('eshTestArea').innerHTML = html;
+            if(!eshAnswers[subject]) eshAnswers[subject] = {};
+            document.querySelectorAll('#eshTestArea .option-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    let qDiv = e.target.closest('.bg-white');
+                    let qidx = qDiv.getAttribute('data-qidx');
+                    let optidx = parseInt(e.target.getAttribute('data-optidx'));
+                    eshAnswers[currentEshSubject][qidx] = optidx;
+                    qDiv.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected', 'bg-indigo-600', 'text-white'));
+                    e.target.classList.add('selected', 'bg-indigo-600', 'text-white');
+                });
+            });
+        }
+
+        function submitEshTest() {
+            let totalCorrect = 0, totalQuestions = 0;
+            for(let sub of allSubjects) {
+                let questions = eshQuestions[sub] || [];
+                let answers = eshAnswers[sub] || {};
+                for(let i=0; i<questions.length; i++) {
+                    if(answers[i] === questions[i].correct) totalCorrect++;
+                    totalQuestions++;
+                }
+            }
+            let percent = Math.round(totalCorrect/totalQuestions*100);
+            let grade = percent >= 80 ? "Маш сайн 🌟" : (percent >= 60 ? "Сайн 📚" : "Сайжруулах шаардлагатай 📖");
+            lastEshScore = { correct: totalCorrect, total: totalQuestions, percent, grade };
+            document.getElementById('eshResult').innerHTML = `<div class="bg-gradient-to-r from-indigo-50 to-purple-50 p-5 rounded-xl"><h3 class="font-bold text-indigo-800">📊 ЭШ дүн: ${totalCorrect}/${totalQuestions} (${percent}%)</h3><p>🏆 Түвшин: ${grade}</p></div>`;
+            document.getElementById('eshResult').classList.remove('hidden');
+            incrementTest();
+        }
+
+        function renderCollegeUI(filter = "") {
+            let filtered = collegeMajors.filter(c => c.name.toLowerCase().includes(filter.toLowerCase()));
+            let html = filtered.map(c => `<div class="bg-white p-5 rounded-xl shadow-sm border-l-4 border-yellow-500"><h3 class="font-bold text-indigo-800">🎓 ${c.name}</h3><p class="text-gray-600 text-sm mt-1">${c.desc.substring(0,120)}...</p><p class="text-xs text-yellow-600 mt-2">🏫 ${c.school}</p></div>`).join('');
+            document.getElementById('collegeList').innerHTML = html || '<p>Мэдээлэл олдсонгүй</p>';
+        }
+        document.getElementById('collegeSearch').addEventListener('input', (e) => renderCollegeUI(e.target.value));
+
+        function renderDashboard() {
+            document.getElementById('dashName').textContent = studentData.name || "-";
+            document.getElementById('dashSchool').textContent = studentData.school || "-";
+            document.getElementById('dashClass').textContent = studentData.class || "-";
+            if(lastMixedScore) document.getElementById('dashTestScore').innerHTML = `${lastMixedScore.correct}/${lastMixedScore.total} (${lastMixedScore.percent}%) - ${lastMixedScore.level}`;
+            if(lastEshScore) document.getElementById('dashEshScore').innerHTML = `${lastEshScore.correct}/${lastEshScore.total} (${lastEshScore.percent}%) - ${lastEshScore.grade}`;
+            const ctx = document.getElementById('scoreChart').getContext('2d');
+            if(myChart) myChart.destroy();
+            myChart = new Chart(ctx, { type: 'bar', data: { labels: ['Мэргэжлийн тест', 'ЭШ тест'], datasets: [{ label: 'Амжилт (%)', data: [lastMixedScore ? lastMixedScore.percent : 0, lastEshScore ? lastEshScore.percent : 0], backgroundColor: ['#4f46e5', '#7c3aed'], borderRadius: 10 }] }, options: { responsive: true, scales: { y: { beginAtZero: true, max: 100 } } } });
+        }
+
+        function toggleChatbot() { document.getElementById('chatbotWindow').classList.toggle('open'); }
+        function sendChatMessage() {
+            let input = document.getElementById('chatInput');
+            let msg = input.value.trim();
+            if(!msg) return;
+            let chatDiv = document.getElementById('chatMessages');
+            chatDiv.innerHTML += `<div class="bg-indigo-100 rounded-2xl rounded-tr-none p-3 max-w-[85%] ml-auto text-right text-sm">${msg}</div>`;
+            input.value = "";
+            setTimeout(() => {
+                let reply = "🤖 Таны асуултыг боловсруулж байна. Сайн суралцаарай!";
+                let matched = CAREERS_DATA.find(c => c.name.toLowerCase().includes(msg.toLowerCase()));
+                if(matched) reply = `🎯 ${matched.name} мэргэжлийн талаар: ${matched.desc} Үндсэн хичээлүүд: ${matched.subjectsFull}`;
+                chatDiv.innerHTML += `<div class="bg-purple-100 rounded-2xl rounded-tl-none p-3 max-w-[85%] text-sm">${reply}</div>`;
+                chatDiv.scrollTop = chatDiv.scrollHeight;
+            }, 500);
+            chatDiv.scrollTop = chatDiv.scrollHeight;
+        }
+
+        function startLocalSurvey() { renderStep(1); document.getElementById('step1').scrollIntoView({ behavior: 'smooth' }); }
+
+        updateCounters();
+        renderStep(1);
+    </script>
+</body>
+</html>
